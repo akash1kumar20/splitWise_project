@@ -7,6 +7,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { themeSliceActions } from "../../store/themeSlice";
 import { expenseSheetActions } from "../../store/expenseSheetSlice";
 import DemoVideo from "./DemoVideo";
+import useNotificationSetup from "../customHooks/useNotificationSetup";
+import { removeFcmToken } from "../config/notify";
 
 const Profile = () => {
   const userMail = useSelector((state) => state.expenseSheet.userMail);
@@ -15,8 +17,23 @@ const Profile = () => {
   const navigate = useNavigate();
   const autCtx = useContext(AuthContext);
   const dispatch = useDispatch();
+  const notif = useNotificationSetup();
 
-  const logoutHandler = () => {
+  const enableNotifications = async () => {
+    const result = await notif.enable();
+    if (result === "granted") {
+      toast.success("Notifications enabled on this device", { theme: "dark", autoClose: 1500, position: "top-right" });
+    } else if (result === "denied") {
+      toast.warning("Blocked — allow notifications in your browser settings", { theme: "dark", autoClose: 2500, position: "top-right" });
+    } else if (result === "error") {
+      toast.error("Could not enable notifications. Try again.", { theme: "dark", autoClose: 2000, position: "top-right" });
+    }
+  };
+
+  const logoutHandler = async () => {
+    // Stop pushes for this account on this device. Must run before the token
+    // and localStorage are cleared below (it needs both to call Firebase).
+    await removeFcmToken();
     // Preserve tutorial keys so users don't see the tour again after logout
     const tutorialKeys = ["sp_home_tutorial_done", "sp_sheet_tutorial_done"];
     const saved = {};
@@ -79,6 +96,21 @@ const Profile = () => {
               Light
             </button>
           </p>
+        )}
+        {notif.supported && notif.permission === "default" && (
+          <button
+            className="bg-indigo-500 py-2 px-4 rounded-xl my-2 text-white hover:bg-indigo-300 active:bg-indigo-300 hover:text-black active:text-black disabled:opacity-60"
+            onClick={enableNotifications}
+            disabled={notif.busy}
+          >
+            {notif.busy ? "Enabling..." : "🔔 Enable Notifications"}
+          </button>
+        )}
+        {notif.supported && notif.permission === "granted" && (
+          <p className="text-center text-xs text-green-400 my-2">🔔 Notifications on</p>
+        )}
+        {notif.supported && notif.permission === "denied" && (
+          <p className="text-center text-xs text-slate-400 my-2">🔕 Blocked in browser settings</p>
         )}
         <button
           className="bg-green-500 py-2 px-4 rounded-xl my-2 text-white hover:bg-green-300 active:bg-green-300 hover:text-black active:text-black"

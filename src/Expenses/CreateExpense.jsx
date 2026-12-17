@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { EXPENSE_CATEGORIES } from "../config/constants";
 import { FIREBASE_DB_URL } from "../config/firebase";
+import { sendNotification } from "../config/notify";
 
 const CreateExpense = ({ users, onExpenseAdded }) => {
   const [formKey, setFormKey] = useState(0);
@@ -41,6 +42,15 @@ const CreateExpense = ({ users, onExpenseAdded }) => {
           autoClose: 1000,
         });
         setFormKey((k) => k + 1);
+        sendNotification({
+          inviteCode,
+          action: "add",
+          amount: expenseAdded.amount,
+          label:
+            expenseAdded.subCategory !== "NA"
+              ? expenseAdded.subCategory
+              : expenseAdded.category,
+        });
         if (onExpenseAdded) onExpenseAdded();
       }
     } catch {

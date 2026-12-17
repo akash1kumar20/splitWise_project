@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import Profile from "../ExtraComponents/Profile";
 import { FaUser } from "react-icons/fa";
 import useSessionPersist from "../customHooks/useSessionPersist";
+import useNotificationSetup from "../customHooks/useNotificationSetup";
 import HomeTutorial from "../ExtraComponents/HomeTutorial";
 import Loading from "../ExtraComponents/Loading";
 
@@ -15,6 +16,8 @@ const Home = () => {
   const [openProfile, setOpenProfile] = useState(false);
 
   const { isRestoring } = useSessionPersist();
+  // Silently re-saves this device's FCM token if permission was already granted.
+  useNotificationSetup({ autoRegister: true });
 
   useEffect(() => {
     if (!isRestoring && !token) navigate("/");

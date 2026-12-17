@@ -8,6 +8,7 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { EXPENSE_CATEGORIES } from "../config/constants";
 import { FIREBASE_DB_URL } from "../config/firebase";
+import { sendNotification } from "../config/notify";
 
 const FavoursAndLendingUpdate = () => {
   const inviteCode = useSelector((state) => state.expenseSheet.inviteCode);
@@ -64,6 +65,16 @@ const FavoursAndLendingUpdate = () => {
         objToStore,
       );
       if (res.status === 200) {
+        sendNotification({
+          inviteCode,
+          action: "edit",
+          amount: objToStore.relatedAmtVal,
+          label:
+            objToStore.subCategory !== "NA"
+              ? objToStore.subCategory
+              : objToStore.category,
+          isFavour: true,
+        });
         toast.success("Updated Successfully", {
           theme: "colored",
           autoClose: 2000,

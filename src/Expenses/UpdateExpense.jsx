@@ -6,6 +6,7 @@ import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FIREBASE_DB_URL } from "../config/firebase";
+import { sendNotification } from "../config/notify";
 
 const UpdateExpense = () => {
   const token = useSelector((state) => state.expenseSheet.token);
@@ -51,6 +52,15 @@ const UpdateExpense = () => {
         expenseAdded,
       );
       if (res.status === 200) {
+        sendNotification({
+          inviteCode,
+          action: "edit",
+          amount: expenseAdded.amount,
+          label:
+            expenseAdded.subCategory && expenseAdded.subCategory !== "NA"
+              ? expenseAdded.subCategory
+              : expenseAdded.category,
+        });
         toast.success("Expense updated successfully!", { theme: "colored", autoClose: 2000, position: "top-center" });
         setTimeout(() => navigate(`/home/sheets/${sheetCode}`), 1100);
       }

@@ -10,6 +10,7 @@ import ForLargerScreen from "./ForLargerScreen";
 import ForSmallerScreen from "./ForSmallerScreen";
 import useAdminStatus from "../customHooks/useAdminStatus";
 import { FIREBASE_DB_URL } from "../config/firebase";
+import { sendNotification } from "../config/notify";
 
 // ✅ Fix 8: Export expenses to CSV
 const exportToCSV = (comingData) => {
@@ -83,9 +84,20 @@ const DisplayExpense = ({ expenseTrigger }) => {
   async function confirmDeleteExpense() {
     const id = pendingDeleteId;
     setPendingDeleteId(null);
+    const deleted = comingData.find((item) => item.id === id);
     try {
       const res = await axios.delete(`${url}/${id}.json`);
       if (res.status === 200) {
+        sendNotification({
+          inviteCode,
+          action: "delete",
+          amount: deleted?.relatedAmount ? deleted.relatedAmtVal : deleted?.amount,
+          label:
+            deleted && deleted.subCategory !== "NA"
+              ? deleted.subCategory
+              : deleted?.category,
+          isFavour: Boolean(deleted?.relatedAmount),
+        });
         toast.warning("Expense Deleted", {
           theme: "dark",
           autoClose: 1000,

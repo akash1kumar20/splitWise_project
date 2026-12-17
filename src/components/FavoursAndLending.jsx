@@ -7,6 +7,7 @@ import useFetchDataHook from "../customHooks/useFetchDataHook";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { FIREBASE_DB_URL } from "../config/firebase";
+import { sendNotification } from "../config/notify";
 
 const FavoursAndLending = () => {
   const code = useSelector((s) => s.expenseSheet.inviteCode);
@@ -48,6 +49,16 @@ const FavoursAndLending = () => {
     try {
       const res = await axios.post(`${url}/expenseSheet.json`, objToStore);
       if (res.status === 200) {
+        sendNotification({
+          inviteCode: code,
+          action: "add",
+          amount: objToStore.relatedAmtVal,
+          label:
+            objToStore.subCategory !== "NA"
+              ? objToStore.subCategory
+              : objToStore.category,
+          isFavour: true,
+        });
         setSuccessStatus(true);
         e.target.reset();
         setExpenseRelatedTo("");
